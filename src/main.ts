@@ -4,8 +4,8 @@ import { WebGPURenderer } from './webgpu-renderer.js';
 import { Pane } from 'tweakpane';
 
 const SCENES: Record<string, string> = {
-    Spheres: 'scene_spheres.json',
-    Boxes: 'scene_boxes.json',
+    Spheres: 'cornell_spheres.json',
+    Boxes: 'cornell_boxes.json',
 };
 
 async function main(): Promise<void> {
@@ -14,7 +14,9 @@ async function main(): Promise<void> {
 
     const stored = {
         scene: localStorage.getItem('scene') || 'Spheres',
-        samplesPerPixel: parseInt(localStorage.getItem('samplesPerPixel') || '1'),
+        samplesPerPixel: parseInt(
+            localStorage.getItem('samplesPerPixel') || '1'
+        ),
         debug: localStorage.getItem('debug') === 'true',
     };
 
@@ -24,6 +26,13 @@ async function main(): Promise<void> {
         label: 'Scene',
         options: Object.fromEntries(Object.keys(SCENES).map((k) => [k, k])),
     });
+    
+    if (SCENES[stored.scene] === undefined) {
+        console.warn('Scene not found: ' + stored.scene + ', changing to default');
+        stored.scene = Object.keys(SCENES)[0]
+    }
+    
+    console.log(stored.scene)
 
     const renderer = await WebGPURenderer.Create(canvas, SCENES[stored.scene]);
     if (!renderer) return;
@@ -45,10 +54,13 @@ async function main(): Promise<void> {
     });
     renderer.setSamplesPerPixel(stored.samplesPerPixel);
 
-    pane.addBinding(stored, 'debug', { label: 'Debug' }).on('change', ({ value }) => {
-        localStorage.setItem('debug', String(value));
-        renderer.setDebug(value);
-    });
+    pane.addBinding(stored, 'debug', { label: 'Debug' }).on(
+        'change',
+        ({ value }) => {
+            localStorage.setItem('debug', String(value));
+            renderer.setDebug(value);
+        }
+    );
     renderer.setDebug(stored.debug);
 
     pane.addButton({ title: 'Reset Accumulation' }).on('click', () => {
@@ -64,8 +76,16 @@ async function main(): Promise<void> {
 
     const monitor = { fps: 0, triTestsPerSec: 0, totalTriTests: 0 };
     pane.addBinding(monitor, 'fps', { readonly: true, label: 'FPS' });
-    pane.addBinding(monitor, 'triTestsPerSec', { readonly: true, label: 'Ray-tri tests/sec' ,format: Common.formatNumber });
-    pane.addBinding(monitor, 'totalTriTests', { readonly: true, label: 'Total Tri Tests', format: Common.formatNumber });
+    pane.addBinding(monitor, 'triTestsPerSec', {
+        readonly: true,
+        label: 'Ray-tri tests/sec',
+        format: Common.formatNumber,
+    });
+    pane.addBinding(monitor, 'totalTriTests', {
+        readonly: true,
+        label: 'Total Tri Tests',
+        format: Common.formatNumber,
+    });
 
     setInterval(async () => {
         monitor.fps = renderer.getFPS();

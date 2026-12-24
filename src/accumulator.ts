@@ -39,7 +39,9 @@ export class Accumulator {
         const textureDesc = {
             size: [resolution.width, resolution.height] as [number, number],
             format: 'r32float' as GPUTextureFormat,
-            usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING,
+            usage:
+                GPUTextureUsage.STORAGE_BINDING |
+                GPUTextureUsage.TEXTURE_BINDING,
         };
         const rTexture = device.createTexture(textureDesc);
         const gTexture = device.createTexture(textureDesc);
@@ -60,7 +62,10 @@ export class Accumulator {
         return new Accumulator(pipeline, bindGroup);
     }
 
-    render(commandEncoder: GPUCommandEncoder, canvasView: GPUTextureView): void {
+    render(
+        commandEncoder: GPUCommandEncoder,
+        canvasView: GPUTextureView
+    ): void {
         const pass = commandEncoder.beginRenderPass({
             colorAttachments: [
                 {
