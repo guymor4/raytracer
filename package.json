@@ -21,7 +21,7 @@
     "prettier": "^3.0.0",
     "typescript": "5.2.2",
     "typescript-eslint": "^8.40.0",
-    "vite": "^5.0.0"
+    "vite": "^8.4.6"
   },
   "dependencies": {
     "tweakpane": "^4.0.5",
